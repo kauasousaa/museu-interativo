@@ -9,7 +9,9 @@ import {
   desenharVisitante,
   enquadrar,
   INICIO,
+  roletaPerto,
 } from '../../features/jogo/lobby/mundo'
+import { Bolsa } from '../../features/jogo/moedas/Bolsa'
 import type { Aparencia } from '../../types/aparencia'
 import type { SessaoCriada } from '../../types/sessao'
 import './TelaLobby.css'
@@ -17,9 +19,11 @@ import './TelaLobby.css'
 type Propriedades = {
   sessao: SessaoCriada
   aparencia: Aparencia
+  moedas: number
   onAjustarVisual: () => void
   onTrocarNome: () => void
   onEntrarFase: (fase: CodigoFase) => void
+  onEntrarRoleta: () => void
 }
 
 const VELOCIDADE = 100
@@ -40,15 +44,20 @@ function teclaDeAndar(tecla: string) {
 export function TelaLobby({
   sessao,
   aparencia,
+  moedas,
   onAjustarVisual,
   onTrocarNome,
   onEntrarFase,
+  onEntrarRoleta,
 }: Propriedades) {
   const palco = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const entrarFase = useRef(onEntrarFase)
+  const entrarRoleta = useRef(onEntrarRoleta)
   entrarFase.current = onEntrarFase
+  entrarRoleta.current = onEntrarRoleta
   const [alaId, setAlaId] = useState<CodigoFase | null>(null)
+  const [naRoleta, setNaRoleta] = useState(false)
   const [mostrarDica, setMostrarDica] = useState(true)
   const ala = FASES_LOBBY.find((fase) => fase.id === alaId) ?? null
 
@@ -76,6 +85,7 @@ export function TelaLobby({
     let esquerda = false
     let passo = 0
     let perto: CodigoFase | null = null
+    let juntoDaRoleta = false
     let ultimo = performance.now()
     let ativo = true
 
@@ -97,6 +107,11 @@ export function TelaLobby({
         if (alaAtual) {
           evento.preventDefault()
           entrarFase.current(alaAtual)
+          return
+        }
+        if (roletaPerto(x, y)) {
+          evento.preventDefault()
+          entrarRoleta.current()
         }
         return
       }
@@ -168,12 +183,17 @@ export function TelaLobby({
       ctx.save()
       ctx.translate(-camera, 0)
       const atual = alaPerto(x, y)
-      desenharMundo(ctx, atual)
+      const roleta = !atual && roletaPerto(x, y)
+      desenharMundo(ctx, atual, roleta)
       desenharVisitante(ctx, sprites[animacao.pose], x, y + animacao.elevacao, esquerda)
       ctx.restore()
       if (atual !== perto) {
         perto = atual
         setAlaId(atual)
+      }
+      if (roleta !== juntoDaRoleta) {
+        juntoDaRoleta = roleta
+        setNaRoleta(roleta)
       }
       quadro = requestAnimationFrame(loop)
     }
@@ -198,6 +218,10 @@ export function TelaLobby({
           <p className="selo">saguão · museu</p>
           <h1>Museu do Software</h1>
           <p className="visitante">{sessao.apelido}</p>
+          <p className="carteira">
+            <span>moedas</span>
+            <Bolsa quantidade={moedas} />
+          </p>
         </div>
         <div className="acoes">
           <button type="button" className="secundario" onClick={onAjustarVisual}>
@@ -208,7 +232,7 @@ export function TelaLobby({
           </button>
         </div>
       </header>
-      {(ala || mostrarDica) && (
+      {(ala || naRoleta || mostrarDica) && (
         <article className="placa" aria-live="polite">
           {ala ? (
             <>
@@ -217,8 +241,15 @@ export function TelaLobby({
               <p>{ala.tema}</p>
               <p className="aviso">Pressione E para entrar. {ala.como}</p>
             </>
+          ) : naRoleta ? (
+            <>
+              <p className="numero">fim do corredor</p>
+              <h2>Roleta</h2>
+              <p>Os prêmios estão na roda. Cada giro custa uma moeda.</p>
+              <p className="aviso">Pressione E para girar.</p>
+            </>
           ) : (
-            <p>Ande pelo corredor. O começo fica na entrada. Quanto mais você avança, mais o museu olha para o futuro.</p>
+            <p>Ande pelo corredor. O começo fica na entrada. No fim, a roleta espera uma moeda.</p>
           )}
         </article>
       )}

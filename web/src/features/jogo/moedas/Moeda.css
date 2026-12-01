@@ -1,0 +1,21 @@
+.bolsa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.moeda {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(#2a160c, #2a160c) center / 4px 4px no-repeat,
+    #8a7040;
+  box-shadow: 0 0 0 2px #2a160c;
+}
+
+.moeda.cheia {
+  background:
+    linear-gradient(#2a160c, #2a160c) center / 4px 4px no-repeat,
+    #ffe14a;
+}

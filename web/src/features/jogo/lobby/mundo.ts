@@ -1,6 +1,6 @@
 import { FASES_LOBBY, type CodigoFase, type FaseLobby } from './fases'
 
-export const MUNDO_LARGURA = 1520
+export const MUNDO_LARGURA = 1860
 export const MUNDO_ALTURA = 208
 export const CHAO = 124
 
@@ -77,6 +77,18 @@ function pesDe(x: number, y: number): Retangulo {
 export function cabe(x: number, y: number) {
   const pes = pesDe(x, y)
   return OBSTACULOS.every((bloco) => !encosta(pes, bloco))
+}
+
+const ROLETA_X = 1680
+const ROLETA_LARGURA = 150
+
+export function roletaPerto(x: number, y: number) {
+  const pes = pesDe(x, y)
+  if (pes.y + 4 > CHAO + 58) {
+    return false
+  }
+  const centro = ROLETA_X + ROLETA_LARGURA / 2
+  return Math.abs(pes.x + pes.largura / 2 - centro) < 90
 }
 
 export function alaPerto(x: number, y: number): CodigoFase | null {
@@ -244,11 +256,42 @@ function desenharHorizonte(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(1414, 58, 8, 8)
 }
 
-export function desenharMundo(ctx: CanvasRenderingContext2D, alaAtiva: CodigoFase | null) {
+function desenharRoleta(ctx: CanvasRenderingContext2D, ativa: boolean) {
+  const y = 24
+  ctx.fillStyle = ativa ? '#ffe14a' : '#e6c36a'
+  ctx.fillRect(ROLETA_X, y, ROLETA_LARGURA, 16)
+  ctx.fillStyle = '#140e18'
+  ctx.font = '8px "Press Start 2P", monospace'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('ROLETA', ROLETA_X + ROLETA_LARGURA / 2, y + 8)
+  const centroX = ROLETA_X + ROLETA_LARGURA / 2
+  const centroY = y + 62
+  const cores = ['#2a160c', '#e6c36a', '#7dffb3', '#7eb6ff', '#c77dff', '#ff8b6a']
+  cores.forEach((cor, indice) => {
+    ctx.beginPath()
+    ctx.moveTo(centroX, centroY)
+    ctx.arc(centroX, centroY, 34, -Math.PI / 2 + indice * (Math.PI / 3), -Math.PI / 2 + (indice + 1) * (Math.PI / 3))
+    ctx.fillStyle = cor
+    ctx.fill()
+  })
+  ctx.strokeStyle = '#e6c36a'
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.arc(centroX, centroY, 34, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.fillStyle = '#ffe14a'
+  ctx.fillRect(centroX - 5, centroY - 46, 10, 12)
+  ctx.fillStyle = '#ffe14a'
+  ctx.fillRect(centroX - 6, centroY - 6, 12, 12)
+}
+
+export function desenharMundo(ctx: CanvasRenderingContext2D, alaAtiva: CodigoFase | null, roletaAtiva = false) {
   desenharParede(ctx)
   desenharChao(ctx)
   desenharEntrada(ctx)
   desenharHorizonte(ctx)
+  desenharRoleta(ctx, roletaAtiva)
   for (const x of COLUNAS) {
     desenharColuna(ctx, x)
   }

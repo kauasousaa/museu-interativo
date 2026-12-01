@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TelaLogin } from './pages/login/TelaLogin'
 import { TelaLobby } from './pages/lobby/TelaLobby'
 import { TelaPersonagem } from './pages/personagem/TelaPersonagem'
@@ -16,6 +16,8 @@ import { TelaInternet } from './pages/fase/TelaInternet'
 import { TelaNuvem } from './pages/fase/TelaNuvem'
 import { TelaPrimordios } from './pages/fase/TelaPrimordios'
 import { TelaTiro } from './pages/tiro/TelaTiro'
+import { gravarCarteira, lerCarteira, moedasNaMao, type Carteira } from './features/jogo/moedas/moedas'
+import { TelaRoleta } from './pages/roleta/TelaRoleta'
 import { buscarAparencia } from './services/api/aparencia'
 import { CHAVE_SESSAO } from './constants/sessao'
 import type { Aparencia } from './types/aparencia'
@@ -31,6 +33,7 @@ type Etapa =
   | 'internet'
   | 'nuvem'
   | 'tiro'
+  | 'roleta'
 
 function visitaEmAndamento(etapa: Etapa) {
   return etapa !== 'carregando' && etapa !== 'personagem'
@@ -42,6 +45,10 @@ export default function App() {
   const [etapa, setEtapa] = useState<Etapa>('carregando')
   const [aparencia, setAparencia] = useState<Aparencia | null>(null)
   const [prova, setProva] = useState<Prova>(PROVA_PRIMORDIOS)
+  const [carteira, setCarteira] = useState<Carteira>({ ganhas: [], gastas: 0 })
+  const carteiraRef = useRef(carteira)
+  carteiraRef.current = carteira
+  const moedas = moedasNaMao(carteira)
 
   useEffect(() => {
     const salva = localStorage.getItem(CHAVE_SESSAO)
@@ -80,10 +87,38 @@ export default function App() {
     }
   }, [sessao])
 
+  useEffect(() => {
+    setCarteira(sessao ? lerCarteira(sessao.codigo) : { ganhas: [], gastas: 0 })
+  }, [sessao])
+
   function entrar(criada: SessaoCriada) {
     localStorage.setItem(CHAVE_SESSAO, JSON.stringify(criada))
     setSessao(criada)
     setEtapa('personagem')
+  }
+
+  function registrarAcerto() {
+    const atual = carteiraRef.current
+    if (!sessao || atual.ganhas.includes(prova.id)) {
+      return false
+    }
+    const proxima = { ...atual, ganhas: [...atual.ganhas, prova.id] }
+    carteiraRef.current = proxima
+    setCarteira(proxima)
+    gravarCarteira(sessao.codigo, proxima)
+    return true
+  }
+
+  function gastarMoeda() {
+    const atual = carteiraRef.current
+    if (!sessao || moedasNaMao(atual) < 1) {
+      return false
+    }
+    const proxima = { ...atual, gastas: atual.gastas + 1 }
+    carteiraRef.current = proxima
+    setCarteira(proxima)
+    gravarCarteira(sessao.codigo, proxima)
+    return true
   }
 
   function trocarNome() {
@@ -102,7 +137,16 @@ export default function App() {
   }
 
   if (etapa === 'tiro' && aparencia) {
-    return <TelaTiro aparencia={aparencia} prova={prova} onVoltar={() => setEtapa('lobby')} />
+    return (
+      <TelaTiro
+        aparencia={aparencia}
+        prova={prova}
+        moedas={moedas}
+        jaTem={carteira.ganhas.includes(prova.id)}
+        onAcertar={registrarAcerto}
+        onVoltar={() => setEtapa('lobby')}
+      />
+    )
   }
 
   if (etapa === 'nuvem' && aparencia) {
@@ -168,11 +212,16 @@ export default function App() {
     )
   }
 
+  if (etapa === 'roleta' && aparencia) {
+    return <TelaRoleta moedas={moedas} onGastar={gastarMoeda} onVoltar={() => setEtapa('lobby')} />
+  }
+
   if (etapa === 'lobby' && aparencia) {
     return (
       <TelaLobby
         sessao={sessao}
         aparencia={aparencia}
+        moedas={moedas}
         onAjustarVisual={() => setEtapa('personagem')}
         onTrocarNome={trocarNome}
         onEntrarFase={(fase) => {
@@ -184,6 +233,9 @@ export default function App() {
             ERA_DIGITAL: 'nuvem',
           } as const
           setEtapa(destino[fase])
+        }}
+        onEntrarRoleta={() => {
+          setEtapa('roleta')
         }}
       />
     )

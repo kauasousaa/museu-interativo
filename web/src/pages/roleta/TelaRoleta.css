@@ -1,0 +1,154 @@
+.tela-roleta {
+  min-height: 100svh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 16px;
+  padding: 18px 16px 28px;
+  background:
+    radial-gradient(circle at 50% 30%, #241838 0 18%, transparent 42%),
+    #100e22;
+  color: #f3e2b3;
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+}
+
+.tela-roleta header {
+  width: min(920px, 100%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tela-roleta .selo,
+.tela-roleta .regra,
+.tela-roleta .resultado p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.tela-roleta h1,
+.tela-roleta h2 {
+  margin: 4px 0 0;
+  color: #ffe14a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tela-roleta .carteira {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  background: #e6c36a;
+  border: 4px solid #2a160c;
+  color: #2a160c;
+  font-size: 10px;
+}
+
+.tela-roleta .voltar,
+.tela-roleta .girar {
+  margin: 0;
+  padding: 12px 14px;
+  border: 4px solid #2a160c;
+  background: #e6c36a;
+  color: #2a160c;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #07060f;
+}
+
+.tela-roleta .girar:disabled,
+.tela-roleta .voltar:disabled {
+  background: #6b5428;
+  color: #2a160c;
+  cursor: default;
+  box-shadow: none;
+}
+
+.tela-roleta .aro {
+  position: relative;
+  width: min(360px, 70vw);
+  height: min(360px, 70vw);
+  margin-top: 8px;
+}
+
+.tela-roleta .ponteiro {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -8px;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 28px solid #ffe14a;
+  filter: drop-shadow(0 3px 0 #2a160c);
+}
+
+.tela-roleta .disco {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 8px solid #e6c36a;
+  box-shadow: 0 0 0 4px #2a160c, inset 0 0 0 4px #2a160c;
+  transition: transform 4s cubic-bezier(0.12, 0.55, 0.05, 1);
+}
+
+.tela-roleta .fatia {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.tela-roleta .fatia em {
+  position: absolute;
+  left: 0;
+  top: calc(min(360px, 70vw) / -2 + 46px);
+  width: 74px;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 7px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.tela-roleta .miolo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(#2a160c, #2a160c) center / 10px 10px no-repeat,
+    #ffe14a;
+  border: 4px solid #2a160c;
+  border-radius: 50%;
+}
+
+.tela-roleta .resultado {
+  width: min(560px, 100%);
+  padding: 14px;
+  background: #2a160c;
+  border: 4px solid #ffe14a;
+  box-shadow: 6px 6px 0 #07060f;
+  text-align: center;
+}
+
+.tela-roleta .resultado h2 {
+  margin-bottom: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tela-roleta .disco {
+    transition-duration: 0.2s;
+  }
+}

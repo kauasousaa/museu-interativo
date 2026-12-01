@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Alvo, Prova } from '../../features/jogo/fase/provas'
+import { Bolsa } from '../../features/jogo/moedas/Bolsa'
+import { Moeda } from '../../features/jogo/moedas/Moeda'
 import { CORES_CAMISA, TOM_PELE, corDe, type Aparencia } from '../../types/aparencia'
 import './TelaTiro.css'
 
 type Propriedades = {
   aparencia: Aparencia
   prova: Prova
+  moedas: number
+  jaTem: boolean
+  onAcertar: () => boolean
   onVoltar: () => void
 }
 
@@ -62,10 +67,11 @@ function Arma({ pele, camisa, disparo }: { pele: string; camisa: string; disparo
   return <canvas ref={tela} className="arma" width={52} height={44} aria-hidden="true" />
 }
 
-export function TelaTiro({ aparencia, prova, onVoltar }: Propriedades) {
+export function TelaTiro({ aparencia, prova, moedas, jaTem, onAcertar, onVoltar }: Propriedades) {
   const [alvos] = useState(() => embaralhar(prova.alvos))
   const [escolha, setEscolha] = useState<string | null>(null)
   const [disparo, setDisparo] = useState(false)
+  const [nova, setNova] = useState(false)
   const pele = corDe(TOM_PELE, aparencia.tomPele)
   const camisa = corDe(CORES_CAMISA, aparencia.camisa)
   const alvo = alvos.find((item) => item.id === escolha) ?? null
@@ -74,16 +80,21 @@ export function TelaTiro({ aparencia, prova, onVoltar }: Propriedades) {
     if (escolha) {
       return
     }
+    const item = alvos.find((candidato) => candidato.id === id)
     setEscolha(id)
     setDisparo(true)
     window.setTimeout(() => setDisparo(false), 180)
+    if (item?.certo) {
+      setNova(onAcertar())
+    }
   }
 
   return (
     <main className="tela-tiro">
       <p className="pergunta">
         {prova.pergunta}
-        <span>Atire no alvo da resposta.</span>
+        <span>Atire no alvo da resposta. Cada acerto vale uma moeda.</span>
+        <Bolsa quantidade={moedas} />
       </p>
       <div className="parede">
         <div className="alvos">
@@ -111,8 +122,16 @@ export function TelaTiro({ aparencia, prova, onVoltar }: Propriedades) {
       {alvo && (
         <article className={alvo.certo ? 'resultado acerto' : 'resultado erro'} aria-live="polite">
           <h1>{alvo.certo ? 'Acertou' : 'Errou'}</h1>
-          <p>
-            {alvo.certo ? prova.acerto : prova.erro}
+          <p>{alvo.certo ? prova.acerto : prova.erro}</p>
+          <p className="premio">
+            <Moeda cheia={alvo.certo} />
+            {alvo.certo
+              ? nova
+                ? '+1 moeda'
+                : 'A moeda desta época já é sua.'
+              : jaTem
+                ? 'A moeda desta época continua com você.'
+                : 'A moeda fica para a próxima tentativa.'}
           </p>
           <button type="button" onClick={onVoltar}>
             Voltar ao museu

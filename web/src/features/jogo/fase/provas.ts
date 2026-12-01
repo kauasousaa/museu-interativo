@@ -5,6 +5,7 @@ export type Alvo = {
 }
 
 export type Prova = {
+  id: string
   pergunta: string
   alvos: Alvo[]
   acerto: string
@@ -12,6 +13,7 @@ export type Prova = {
 }
 
 export const PROVA_PRIMORDIOS: Prova = {
+  id: 'primordios',
   pergunta: 'Quem escreveu o primeiro programa de computador?',
   alvos: [
     { id: 'ada', nome: 'Ada Lovelace', certo: true },
@@ -23,6 +25,7 @@ export const PROVA_PRIMORDIOS: Prova = {
 }
 
 export const PROVA_FUNDACAO: Prova = {
+  id: 'fundacao',
   pergunta: 'Quem criou o primeiro compilador?',
   alvos: [
     { id: 'hopper', nome: 'Grace Hopper', certo: true },
@@ -34,6 +37,7 @@ export const PROVA_FUNDACAO: Prova = {
 }
 
 export const PROVA_EXPANSAO: Prova = {
+  id: 'expansao',
   pergunta: 'Qual foi a primeira planilha eletrônica?',
   alvos: [
     { id: 'visicalc', nome: 'VisiCalc', certo: true },
@@ -45,6 +49,7 @@ export const PROVA_EXPANSAO: Prova = {
 }
 
 export const PROVA_INTERNET: Prova = {
+  id: 'internet',
   pergunta: 'Quem criou a World Wide Web?',
   alvos: [
     { id: 'tim', nome: 'Tim Berners-Lee', certo: true },
@@ -56,6 +61,7 @@ export const PROVA_INTERNET: Prova = {
 }
 
 export const PROVA_NUVEM: Prova = {
+  id: 'nuvem',
   pergunta: 'Qual sistema do Banco Central transfere dinheiro na hora desde 2020?',
   alvos: [
     { id: 'pix', nome: 'Pix', certo: true },
@@ -65,3 +71,7 @@ export const PROVA_NUVEM: Prova = {
   acerto: 'O Pix, de 2020, é software do Banco Central. A transferência liquida na hora, o dia todo.',
   erro: 'Quem transfere na hora, desde 2020, é o Pix. TED e boleto são outros meios, mais antigos.',
 }
+
+export const PROVAS = [PROVA_PRIMORDIOS, PROVA_FUNDACAO, PROVA_EXPANSAO, PROVA_INTERNET, PROVA_NUVEM]
+
+export const TOTAL_MOEDAS = PROVAS.length
