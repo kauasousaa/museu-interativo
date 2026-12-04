@@ -1,0 +1,6 @@
+{
+  "code-runner.runInTerminal": true,
+  "code-runner.executorMap": {
+    "java": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$workspaceRoot\\backend\\rodar.ps1\""
+  }
+}

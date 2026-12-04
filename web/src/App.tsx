@@ -51,16 +51,8 @@ export default function App() {
   const moedas = moedasNaMao(carteira)
 
   useEffect(() => {
-    const salva = localStorage.getItem(CHAVE_SESSAO)
-    if (!salva) {
-      setSessaoPronta(true)
-      return
-    }
-    try {
-      setSessao(JSON.parse(salva) as SessaoCriada)
-    } catch {
-      localStorage.removeItem(CHAVE_SESSAO)
-    }
+    localStorage.removeItem(CHAVE_SESSAO)
+    setSessao(null)
     setSessaoPronta(true)
   }, [])
 
