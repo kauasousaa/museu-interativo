@@ -22,6 +22,7 @@ import { TelaNuvem } from './pages/fase/TelaNuvem'
 import { TelaPrimordios } from './pages/fase/TelaPrimordios'
 import { TelaTiro } from './pages/tiro/TelaTiro'
 import { gravarCarteira, lerCarteira, moedasNaMao, type Carteira } from './features/jogo/moedas/moedas'
+import { ControlesToque } from './features/jogo/components/ControlesToque'
 import { TelaRoleta } from './pages/roleta/TelaRoleta'
 import { buscarAparencia } from './services/api/aparencia'
 import { buscarProgresso, registrarInteracao } from './services/api/interacao'
@@ -280,5 +281,18 @@ export default function App() {
     )
   }
 
-  return <ProvedorVisita codigo={visita.codigo}>{tela}</ProvedorVisita>
+  const comToque =
+    etapa === 'lobby' ||
+    etapa === 'primordios' ||
+    etapa === 'fundacao' ||
+    etapa === 'expansao' ||
+    etapa === 'internet' ||
+    etapa === 'nuvem'
+
+  return (
+    <ProvedorVisita codigo={visita.codigo}>
+      {tela}
+      {comToque && <ControlesToque />}
+    </ProvedorVisita>
+  )
 }

@@ -35,7 +35,25 @@ npm install
 npm run dev
 ```
 
-Sobe em `http://localhost:5173`. O Vite encaminha `/api` para a porta 8080.
+Sobe em `http://localhost:5173` e também no IP da máquina, para abrir no celular na mesma rede. O Vite encaminha `/api` para a porta 8080.
+
+No celular, o navegador mostra setas, **Pular** e **Entrar** no lugar do teclado. Login, personagem, provas e a roleta já usam toque.
+
+### Celular pelo Expo Go
+
+O app em `mobile/` é React Native com TypeScript. Ele abre o mesmo jogo numa WebView, então o Expo Go e o navegador jogam a mesma versão.
+
+No computador, com a API e o `npm run dev` no ar:
+
+```bash
+cd mobile
+npm install
+npx expo start
+```
+
+No celular, abra o Expo Go e leia o QR code. O app usa o mesmo IP do Expo na porta 5173. Celular e computador precisam estar na mesma rede Wi-Fi.
+
+Se a porta ou o IP forem outros, defina `EXPO_PUBLIC_JOGO_URL` (por exemplo `http://192.168.0.10:5173`) antes do `npx expo start`.
 
 ## Endpoints
 
