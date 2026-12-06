@@ -3,6 +3,8 @@
 Projeto Integrador 2026/2 — SENAI FATESG — Engenharia de Software (6º período)
 Abordagem: **Museu Gamificado** | Eixo: **Software**
 
+A versão de entrega, alinhada ao código que está rodando, está em `08-arquitetura.pdf`. Este arquivo guarda o desenho dos pacotes e das pastas.
+
 ## Visão geral
 
 Monorepo com uma API e um front-end web (o app mobile entra depois, em `mobile/`, consumindo a mesma API).
