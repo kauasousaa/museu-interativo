@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { SpritePersonagem } from '../../features/jogo/components/SpritePersonagem'
+import { useVisita } from '../../features/visita/Visita'
+import { FONTES } from '../../features/jogo/fase/fontes'
 import type { Aparencia } from '../../types/aparencia'
 import { MolduraFase } from './MolduraFase'
 import './TelaInternet.css'
@@ -116,6 +118,11 @@ export function TelaInternet({ aparencia, onVoltar, onConcluir }: Propriedades) 
   const [trava, setTrava] = useState('')
   const vistos = useRef(new Set(['cern']))
   const atual = noPorId(atualId)
+  const { verConteudo } = useVisita()
+
+  useEffect(() => {
+    verConteudo('INTERNET', atual.nome)
+  }, [atual.nome, verConteudo])
 
   useEffect(() => {
     const aoPressionar = (evento: KeyboardEvent) => {
@@ -189,6 +196,7 @@ export function TelaInternet({ aparencia, onVoltar, onConcluir }: Propriedades) 
       concluida={concluida}
       resumoTitulo="O software passou a ser rede"
       resumoTexto="A Web, o Linux, o navegador, a Lua feita no Brasil, Java, o ágil e a loja de aplicativos. O programa deixa de morar numa máquina só."
+      fontes={FONTES.INTERNET}
       onVoltar={onVoltar}
       onConcluir={onConcluir}
     >

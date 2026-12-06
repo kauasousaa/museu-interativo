@@ -1,15 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { TelaLogin } from './pages/login/TelaLogin'
 import { TelaLobby } from './pages/lobby/TelaLobby'
 import { TelaPersonagem } from './pages/personagem/TelaPersonagem'
+import { TelaJornada } from './pages/jornada/TelaJornada'
+import { ProvedorVisita } from './features/visita/Visita'
 import {
   PROVA_EXPANSAO,
   PROVA_FUNDACAO,
   PROVA_INTERNET,
   PROVA_NUVEM,
   PROVA_PRIMORDIOS,
+  TOTAL_MOEDAS,
   type Prova,
 } from './features/jogo/fase/provas'
+import { provaDaTela, TELA_POR_PROVA, type CodigoTela } from './features/jogo/fase/jornada'
+import type { CodigoFase } from './features/jogo/lobby/fases'
 import { TelaExpansao } from './pages/fase/TelaExpansao'
 import { TelaFundacao } from './pages/fase/TelaFundacao'
 import { TelaInternet } from './pages/fase/TelaInternet'
@@ -19,6 +24,7 @@ import { TelaTiro } from './pages/tiro/TelaTiro'
 import { gravarCarteira, lerCarteira, moedasNaMao, type Carteira } from './features/jogo/moedas/moedas'
 import { TelaRoleta } from './pages/roleta/TelaRoleta'
 import { buscarAparencia } from './services/api/aparencia'
+import { buscarProgresso, registrarInteracao } from './services/api/interacao'
 import { CHAVE_SESSAO } from './constants/sessao'
 import type { Aparencia } from './types/aparencia'
 import type { SessaoCriada } from './types/sessao'
@@ -34,6 +40,7 @@ type Etapa =
   | 'nuvem'
   | 'tiro'
   | 'roleta'
+  | 'jornada'
 
 function visitaEmAndamento(etapa: Etapa) {
   return etapa !== 'carregando' && etapa !== 'personagem'
@@ -53,6 +60,8 @@ export default function App() {
   useEffect(() => {
     localStorage.removeItem(CHAVE_SESSAO)
     setSessao(null)
+    setAparencia(null)
+    setEtapa('personagem')
     setSessaoPronta(true)
   }, [])
 
@@ -80,7 +89,32 @@ export default function App() {
   }, [sessao])
 
   useEffect(() => {
-    setCarteira(sessao ? lerCarteira(sessao.codigo) : { ganhas: [], gastas: 0 })
+    if (!sessao) {
+      setCarteira({ ganhas: [], gastas: 0 })
+      return
+    }
+    const local = lerCarteira(sessao.codigo)
+    setCarteira(local)
+    let ativo = true
+    buscarProgresso(sessao.codigo)
+      .then((progresso) => {
+        if (!ativo) {
+          return
+        }
+        setCarteira((atual) => {
+          const doServidor = progresso.fasesConcluidas
+            .map((tela) => provaDaTela(tela))
+            .filter((id): id is string => id !== null)
+          const ganhas = [...new Set([...atual.ganhas, ...doServidor])]
+          const proxima = { ganhas, gastas: atual.gastas }
+          gravarCarteira(sessao.codigo, proxima)
+          return proxima
+        })
+      })
+      .catch(() => undefined)
+    return () => {
+      ativo = false
+    }
   }, [sessao])
 
   function entrar(criada: SessaoCriada) {
@@ -128,21 +162,44 @@ export default function App() {
     return <TelaLogin onEntrar={entrar} />
   }
 
-  if (etapa === 'tiro' && aparencia) {
-    return (
+  const visita = sessao
+  const fasesConcluidas = carteira.ganhas
+    .map((id) => TELA_POR_PROVA[id])
+    .filter((tela): tela is CodigoTela => tela !== undefined)
+
+  function entrarNaFase(fase: CodigoFase) {
+    void registrarInteracao(visita.codigo, { tipoEvento: 'FASE_INICIADA', tela: fase, detalhe: fase })
+    void registrarInteracao(visita.codigo, { tipoEvento: 'PERIODO_ACESSADO', tela: fase, detalhe: fase })
+    const destino = {
+      PRIMORDIOS: 'primordios',
+      FUNDACAO: 'fundacao',
+      EXPANSAO: 'expansao',
+      INTERNET: 'internet',
+      ERA_DIGITAL: 'nuvem',
+    } as const
+    setEtapa(destino[fase])
+  }
+
+  function sairDaProva() {
+    setEtapa(carteira.ganhas.length >= TOTAL_MOEDAS ? 'jornada' : 'lobby')
+  }
+
+  let tela: ReactNode
+  if (etapa === 'jornada') {
+    tela = <TelaJornada sessao={sessao} fasesConcluidas={fasesConcluidas} onVoltar={() => setEtapa('lobby')} />
+  } else if (etapa === 'tiro' && aparencia) {
+    tela = (
       <TelaTiro
         aparencia={aparencia}
         prova={prova}
         moedas={moedas}
         jaTem={carteira.ganhas.includes(prova.id)}
         onAcertar={registrarAcerto}
-        onVoltar={() => setEtapa('lobby')}
+        onVoltar={sairDaProva}
       />
     )
-  }
-
-  if (etapa === 'nuvem' && aparencia) {
-    return (
+  } else if (etapa === 'nuvem' && aparencia) {
+    tela = (
       <TelaNuvem
         onVoltar={() => setEtapa('lobby')}
         onConcluir={() => {
@@ -151,10 +208,8 @@ export default function App() {
         }}
       />
     )
-  }
-
-  if (etapa === 'internet' && aparencia) {
-    return (
+  } else if (etapa === 'internet' && aparencia) {
+    tela = (
       <TelaInternet
         aparencia={aparencia}
         onVoltar={() => setEtapa('lobby')}
@@ -164,10 +219,8 @@ export default function App() {
         }}
       />
     )
-  }
-
-  if (etapa === 'expansao' && aparencia) {
-    return (
+  } else if (etapa === 'expansao' && aparencia) {
+    tela = (
       <TelaExpansao
         onVoltar={() => setEtapa('lobby')}
         onConcluir={() => {
@@ -176,10 +229,8 @@ export default function App() {
         }}
       />
     )
-  }
-
-  if (etapa === 'fundacao' && aparencia) {
-    return (
+  } else if (etapa === 'fundacao' && aparencia) {
+    tela = (
       <TelaFundacao
         aparencia={aparencia}
         onVoltar={() => setEtapa('lobby')}
@@ -189,10 +240,8 @@ export default function App() {
         }}
       />
     )
-  }
-
-  if (etapa === 'primordios' && aparencia) {
-    return (
+  } else if (etapa === 'primordios' && aparencia) {
+    tela = (
       <TelaPrimordios
         aparencia={aparencia}
         onVoltar={() => setEtapa('lobby')}
@@ -202,45 +251,34 @@ export default function App() {
         }}
       />
     )
-  }
-
-  if (etapa === 'roleta' && aparencia) {
-    return <TelaRoleta moedas={moedas} onGastar={gastarMoeda} onVoltar={() => setEtapa('lobby')} />
-  }
-
-  if (etapa === 'lobby' && aparencia) {
-    return (
+  } else if (etapa === 'roleta' && aparencia) {
+    tela = <TelaRoleta moedas={moedas} onGastar={gastarMoeda} onVoltar={() => setEtapa('lobby')} />
+  } else if (etapa === 'lobby' && aparencia) {
+    tela = (
       <TelaLobby
         sessao={sessao}
         aparencia={aparencia}
         moedas={moedas}
+        epocasConcluidas={fasesConcluidas.length}
         onAjustarVisual={() => setEtapa('personagem')}
         onTrocarNome={trocarNome}
-        onEntrarFase={(fase) => {
-          const destino = {
-            PRIMORDIOS: 'primordios',
-            FUNDACAO: 'fundacao',
-            EXPANSAO: 'expansao',
-            INTERNET: 'internet',
-            ERA_DIGITAL: 'nuvem',
-          } as const
-          setEtapa(destino[fase])
-        }}
-        onEntrarRoleta={() => {
-          setEtapa('roleta')
+        onEntrarFase={entrarNaFase}
+        onEntrarRoleta={() => setEtapa('roleta')}
+        onVerJornada={() => setEtapa('jornada')}
+      />
+    )
+  } else {
+    tela = (
+      <TelaPersonagem
+        sessao={sessao}
+        onTrocarNome={trocarNome}
+        onEntrar={(salva) => {
+          setAparencia(salva)
+          setEtapa('lobby')
         }}
       />
     )
   }
 
-  return (
-    <TelaPersonagem
-      sessao={sessao}
-      onTrocarNome={trocarNome}
-      onEntrar={(salva) => {
-        setAparencia(salva)
-        setEtapa('lobby')
-      }}
-    />
-  )
+  return <ProvedorVisita codigo={visita.codigo}>{tela}</ProvedorVisita>
 }

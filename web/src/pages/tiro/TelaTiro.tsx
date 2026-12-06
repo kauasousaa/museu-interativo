@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Alvo, Prova } from '../../features/jogo/fase/provas'
+import { TELA_POR_PROVA } from '../../features/jogo/fase/jornada'
+import { useVisita } from '../../features/visita/Visita'
 import { Bolsa } from '../../features/jogo/moedas/Bolsa'
 import { Moeda } from '../../features/jogo/moedas/Moeda'
 import { CORES_CAMISA, TOM_PELE, corDe, type Aparencia } from '../../types/aparencia'
@@ -75,6 +77,7 @@ export function TelaTiro({ aparencia, prova, moedas, jaTem, onAcertar, onVoltar 
   const pele = corDe(TOM_PELE, aparencia.tomPele)
   const camisa = corDe(CORES_CAMISA, aparencia.camisa)
   const alvo = alvos.find((item) => item.id === escolha) ?? null
+  const { registrar } = useVisita()
 
   function atirar(id: string) {
     if (escolha) {
@@ -84,8 +87,26 @@ export function TelaTiro({ aparencia, prova, moedas, jaTem, onAcertar, onVoltar 
     setEscolha(id)
     setDisparo(true)
     window.setTimeout(() => setDisparo(false), 180)
-    if (item?.certo) {
+    if (!item) {
+      return
+    }
+    registrar({
+      tipoEvento: 'DESAFIO_RESPONDIDO',
+      tela: TELA_POR_PROVA[prova.id],
+      detalhe: prova.pergunta,
+      resposta: item.nome,
+      acertou: item.certo,
+      pontos: item.certo ? 1 : 0,
+    })
+    if (item.certo) {
       setNova(onAcertar())
+      registrar({
+        tipoEvento: 'FASE_CONCLUIDA',
+        tela: TELA_POR_PROVA[prova.id],
+        detalhe: prova.pergunta,
+        acertou: true,
+        pontos: 1,
+      })
     }
   }
 

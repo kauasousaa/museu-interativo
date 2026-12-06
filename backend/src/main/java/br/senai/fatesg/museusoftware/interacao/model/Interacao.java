@@ -59,6 +59,9 @@ public class Interacao extends EntidadeBase {
 	@Column(length = 80, updatable = false)
 	private String tela;
 
+	@Column(length = 160, updatable = false)
+	private String detalhe;
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "conteudo_id", updatable = false)
 	private MarcoHistorico conteudo;
@@ -161,6 +164,45 @@ public class Interacao extends EntidadeBase {
 		return interacao;
 	}
 
+	public static Interacao visita(Sessao sessao, TipoEvento tipoEvento, String tela, String detalhe, String resposta,
+			Boolean acertou, Integer pontos) {
+		if (tipoEvento == null) {
+			throw new IllegalArgumentException("tipo de evento é obrigatório");
+		}
+		if (tipoEvento == TipoEvento.CONTEUDO_ABERTO && (detalhe == null || detalhe.isBlank())) {
+			throw new IllegalArgumentException("detalhe do conteúdo é obrigatório");
+		}
+		if (tipoEvento == TipoEvento.DESAFIO_RESPONDIDO) {
+			if (resposta == null || resposta.isBlank()) {
+				throw new IllegalArgumentException("resposta é obrigatória");
+			}
+			if (acertou == null) {
+				throw new IllegalArgumentException("informe se a resposta acertou");
+			}
+		}
+		if (pontos != null && pontos < 0) {
+			throw new IllegalArgumentException("pontos não pode ser negativo");
+		}
+		Interacao interacao = new Interacao(sessao, tipoEvento, tela, null);
+		interacao.eixo = EixoTematico.SOFTWARE;
+		interacao.detalhe = limpar(detalhe, 160, "detalhe");
+		interacao.resposta = limpar(resposta, 500, "resposta");
+		interacao.acertou = acertou;
+		interacao.pontos = pontos;
+		return interacao;
+	}
+
+	private static String limpar(String valor, int limite, String campo) {
+		if (valor == null || valor.isBlank()) {
+			return null;
+		}
+		String texto = valor.trim();
+		if (texto.length() > limite) {
+			throw new IllegalArgumentException(campo + " deve ter no máximo " + limite + " caracteres");
+		}
+		return texto;
+	}
+
 	public static Interacao desafioRespondido(Sessao sessao, Desafio desafio, String resposta, ResultadoAvaliacao resultado) {
 		if (desafio == null || resultado == null) {
 			throw new IllegalArgumentException("desafio e resultado são obrigatórios");
@@ -204,6 +246,10 @@ public class Interacao extends EntidadeBase {
 
 	public String getTela() {
 		return tela;
+	}
+
+	public String getDetalhe() {
+		return detalhe;
 	}
 
 	public MarcoHistorico getConteudo() {

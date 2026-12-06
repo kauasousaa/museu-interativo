@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useVisita } from '../../features/visita/Visita'
 import { animacaoDoPersonagem, telasDoPersonagem } from '../../features/jogo/pixel/sprites'
 import { FASES_LOBBY, type CodigoFase } from '../../features/jogo/lobby/fases'
 import {
@@ -24,6 +25,8 @@ type Propriedades = {
   onTrocarNome: () => void
   onEntrarFase: (fase: CodigoFase) => void
   onEntrarRoleta: () => void
+  epocasConcluidas: number
+  onVerJornada: () => void
 }
 
 const VELOCIDADE = 100
@@ -49,6 +52,8 @@ export function TelaLobby({
   onTrocarNome,
   onEntrarFase,
   onEntrarRoleta,
+  epocasConcluidas,
+  onVerJornada,
 }: Propriedades) {
   const palco = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
@@ -60,6 +65,11 @@ export function TelaLobby({
   const [naRoleta, setNaRoleta] = useState(false)
   const [mostrarDica, setMostrarDica] = useState(true)
   const ala = FASES_LOBBY.find((fase) => fase.id === alaId) ?? null
+  const { registrar } = useVisita()
+
+  useEffect(() => {
+    registrar({ tipoEvento: 'EIXO_ACESSADO', tela: 'lobby', detalhe: 'SOFTWARE' })
+  }, [registrar])
 
   useEffect(() => {
     const tempo = window.setTimeout(() => setMostrarDica(false), 8000)
@@ -218,12 +228,16 @@ export function TelaLobby({
           <p className="selo">saguão · museu</p>
           <h1>Museu do Software</h1>
           <p className="visitante">{sessao.apelido}</p>
+          <p className="visitante">{epocasConcluidas}/5 épocas</p>
           <p className="carteira">
             <span>moedas</span>
             <Bolsa quantidade={moedas} />
           </p>
         </div>
         <div className="acoes">
+          <button type="button" className="secundario" onClick={onVerJornada}>
+            O que você aprendeu
+          </button>
           <button type="button" className="secundario" onClick={onAjustarVisual}>
             Ajustar visual
           </button>

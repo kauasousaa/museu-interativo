@@ -81,6 +81,57 @@
   pointer-events: auto;
 }
 
+.tela-fase .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  position: relative;
+  pointer-events: auto;
+}
+
+.tela-fase .acoes .voltar {
+  background: #e6c36a;
+  color: #2a160c;
+  border-color: #2a160c;
+}
+
+.tela-fase .painel-fontes {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 3;
+  width: min(420px, calc(100vw - 24px));
+  max-height: min(46svh, 280px);
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  background: #2a160c;
+  color: #f3e2b3;
+  border: 4px solid #e6c36a;
+  box-shadow: 4px 4px 0 #120c22;
+  pointer-events: auto;
+}
+
+.tela-fase .painel-fontes h2 {
+  margin: 0;
+  color: #e6c36a;
+  font-size: 12px;
+}
+
+.tela-fase .painel-fontes ul,
+.tela-fase .fim ul {
+  margin: 8px 0 12px;
+  padding-left: 16px;
+}
+
+.tela-fase .painel-fontes li,
+.tela-fase .fim li {
+  margin: 0 0 8px;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
 .tela-fase .controles {
   left: 12px;
   bottom: 12px;
@@ -95,7 +146,9 @@
 .tela-fase .fim {
   left: 50%;
   bottom: 88px;
-  width: min(460px, calc(100% - 24px));
+  width: min(520px, calc(100% - 24px));
+  max-height: min(58svh, 460px);
+  overflow: auto;
   transform: translateX(-50%);
   padding: 14px;
   background: #2a160c;

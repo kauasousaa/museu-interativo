@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useVisita } from '../../features/visita/Visita'
+import { FONTES } from '../../features/jogo/fase/fontes'
 import { MolduraFase } from './MolduraFase'
 import './TelaNuvem.css'
 
@@ -41,6 +43,23 @@ export function TelaNuvem({ onVoltar, onConcluir }: Propriedades) {
   const [aviso, setAviso] = useState('Recolha o que a nuvem pede, na ordem da história. A Falha ensina, mas não avança.')
   const [concluida, setConcluida] = useState(false)
   const vivo = useRef({ indice: 0, concluida: false, servidor: 40 })
+  const { verConteudo } = useVisita()
+
+  useEffect(() => {
+    if (indice <= 0) {
+      return
+    }
+    const pedido = PEDIDOS[indice - 1]
+    if (pedido) {
+      verConteudo('ERA_DIGITAL', pedido.nome)
+    }
+  }, [indice, verConteudo])
+
+  useEffect(() => {
+    if (aviso.startsWith('Falha')) {
+      verConteudo('ERA_DIGITAL', 'Falha de implantação')
+    }
+  }, [aviso, verConteudo])
 
   useEffect(() => {
     const area = campo.current
@@ -165,6 +184,7 @@ export function TelaNuvem({ onVoltar, onConcluir }: Propriedades) {
       concluida={concluida}
       resumoTitulo="O software de agora"
       resumoTexto="O programa foi para a nuvem, a tela virou React, a LGPD pôs a privacidade no projeto, o Pix mostrou software público e a IA começou a escrever código."
+      fontes={FONTES.ERA_DIGITAL}
       onVoltar={onVoltar}
       onConcluir={onConcluir}
     >

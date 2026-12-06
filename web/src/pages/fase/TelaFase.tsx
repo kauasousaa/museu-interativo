@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { useVisita } from '../../features/visita/Visita'
 import { animacaoDoPersonagem, telasDoPersonagem } from '../../features/jogo/pixel/sprites'
 import type { Aparencia } from '../../types/aparencia'
+import { PainelFontes } from './PainelFontes'
 import './TelaPrimordios.css'
 
 export type ModuloFase = {
@@ -28,7 +30,9 @@ type Propriedades = {
   resumoTitulo: string
   resumoTexto: string
   rotulo: string
+  codigoTela?: string
   relatos?: Relato[]
+  fontes?: readonly string[]
   onVoltar: () => void
   onConcluir: () => void
 }
@@ -60,7 +64,9 @@ export function TelaFase({
   resumoTitulo,
   resumoTexto,
   rotulo,
+  codigoTela,
   relatos,
+  fontes = [],
   onVoltar,
   onConcluir,
 }: Propriedades) {
@@ -72,6 +78,14 @@ export function TelaFase({
   concluir.current = onConcluir
   const [concluida, setConcluida] = useState(false)
   const [relato, setRelato] = useState<Relato | null>(relatos?.[0] ?? null)
+  const { verConteudo } = useVisita()
+
+  useEffect(() => {
+    if (!codigoTela || !relato) {
+      return
+    }
+    verConteudo(codigoTela, `${relato.ano} ${relato.titulo}`)
+  }, [codigoTela, relato, verConteudo])
 
   useEffect(() => {
     const canvas = tela.current
@@ -254,9 +268,12 @@ export function TelaFase({
           <p className="selo">{selo}</p>
           <h1>{titulo}</h1>
         </div>
-        <button type="button" className="secundario" onClick={concluida ? onConcluir : onVoltar}>
-          Voltar ao museu
-        </button>
+        <div className="acoes">
+          <PainelFontes fontes={fontes} />
+          <button type="button" className="voltar" onClick={concluida ? onConcluir : onVoltar}>
+            {concluida ? 'Ir para a prova' : 'Voltar ao museu'}
+          </button>
+        </div>
       </header>
       <p className="controles">A D e as setas andam. W, seta para cima ou espaço pulam. Esc volta ao museu.</p>
       {relato && (
@@ -271,8 +288,15 @@ export function TelaFase({
         <article className="fim" aria-live="polite">
           <h2>{resumoTitulo}</h2>
           <p>{resumoTexto}</p>
+          {fontes.length > 0 && (
+            <ul>
+              {fontes.map((fonte) => (
+                <li key={fonte}>{fonte}</li>
+              ))}
+            </ul>
+          )}
           <button type="button" onClick={onConcluir}>
-            Voltar ao museu
+            Ir para a prova
           </button>
         </article>
       )}

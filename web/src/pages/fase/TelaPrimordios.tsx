@@ -1,4 +1,5 @@
 import * as primordios from '../../features/jogo/fase/primordios'
+import { FONTES } from '../../features/jogo/fase/fontes'
 import type { Aparencia } from '../../types/aparencia'
 import { TelaFase, type Relato } from './TelaFase'
 
@@ -49,7 +50,9 @@ export function TelaPrimordios({ aparencia, onVoltar, onConcluir }: Propriedades
       resumoTitulo="O programa já existe"
       resumoTexto="A instrução se separou da máquina, virou um programa publicado e depois passou a morar na memória. O próximo passo é escrever isso numa linguagem."
       rotulo="Fase Primórdios. Corra a história do programa, do cartão até a memória."
+      codigoTela="PRIMORDIOS"
       relatos={RELATOS}
+      fontes={FONTES.PRIMORDIOS}
       onVoltar={onVoltar}
       onConcluir={onConcluir}
     />

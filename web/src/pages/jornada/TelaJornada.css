@@ -1,0 +1,89 @@
+.tela-jornada {
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: 20px 16px 40px;
+  background: #120c22;
+  color: #f3e2b3;
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+  overflow: auto;
+}
+
+.tela-jornada header,
+.tela-jornada li {
+  width: min(760px, 100%);
+  margin: 0 auto 16px;
+  padding: 14px;
+  background: #2a160c;
+  border: 4px solid #e6c36a;
+  box-shadow: 4px 4px 0 #0b0820;
+}
+
+.tela-jornada .selo,
+.tela-jornada .quando,
+.tela-jornada p,
+.tela-jornada li,
+.tela-jornada h3 {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.tela-jornada h1,
+.tela-jornada h2 {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e6c36a;
+}
+
+.tela-jornada h3 {
+  margin-top: 12px;
+  color: #e6c36a;
+}
+
+.tela-jornada ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tela-jornada li.pendente {
+  opacity: 0.72;
+}
+
+.tela-jornada ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.tela-jornada li li {
+  margin: 0 0 8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.tela-jornada button {
+  display: block;
+  margin: 8px auto 0;
+  padding: 14px 16px;
+  border: 4px solid #2a160c;
+  background: #e6c36a;
+  color: #2a160c;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #0b0820;
+}
+
+@media (max-width: 700px) {
+  .tela-jornada {
+    padding: 12px 10px 32px;
+  }
+
+  .tela-jornada h1,
+  .tela-jornada h2 {
+    font-size: 12px;
+  }
+}

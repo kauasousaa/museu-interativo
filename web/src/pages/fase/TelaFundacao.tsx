@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { useVisita } from '../../features/visita/Visita'
 import { animacaoDoPersonagem, telasDoPersonagem } from '../../features/jogo/pixel/sprites'
+import { FONTES } from '../../features/jogo/fase/fontes'
 import type { Aparencia } from '../../types/aparencia'
 import { MolduraFase } from './MolduraFase'
 
@@ -168,6 +170,14 @@ export function TelaFundacao({ aparencia, onVoltar, onConcluir }: Propriedades) 
   const [erro, setErro] = useState('')
   const [concluida, setConcluida] = useState(false)
   const vivo = useRef({ indice: 0, pausado: false, concluida: false })
+  const { verConteudo, registrar } = useVisita()
+
+  useEffect(() => {
+    if (!aberto) {
+      return
+    }
+    verConteudo('FUNDACAO', `${aberto.ano} ${aberto.nome}`)
+  }, [aberto, verConteudo])
 
   useEffect(() => {
     const canvas = tela.current
@@ -334,6 +344,17 @@ export function TelaFundacao({ aparencia, onVoltar, onConcluir }: Propriedades) 
   }, [aparencia])
 
   function responder(opcao: Opcao) {
+    if (!aberto) {
+      return
+    }
+    registrar({
+      tipoEvento: 'DESAFIO_RESPONDIDO',
+      tela: 'FUNDACAO',
+      detalhe: `${aberto.ano} ${aberto.nome}`,
+      resposta: opcao.rotulo,
+      acertou: opcao.certa,
+      pontos: opcao.certa ? 1 : 0,
+    })
     if (!opcao.certa) {
       setErro(opcao.correcao)
       return
@@ -360,6 +381,7 @@ export function TelaFundacao({ aparencia, onVoltar, onConcluir }: Propriedades) 
       concluida={concluida}
       resumoTitulo="O software ganha nome e ofício"
       resumoTexto="Compilador, FORTRAN, COBOL, a crise que cria a Engenharia de Software, a Apollo e o começo da computação no Brasil. O programa deixa o laboratório no próximo quadro."
+      fontes={FONTES.FUNDACAO}
       onVoltar={onVoltar}
       onConcluir={onConcluir}
     >

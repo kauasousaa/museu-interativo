@@ -14,9 +14,9 @@ projeto-integrador/
 └── docs/      Documentação técnica (arquitetura, decisões, fontes)
 ```
 
-Conceito atual (26/11/2026, ainda sem implementação): jogo **8-bit estilo plataforma (tipo Mario)**. O jogador atravessa fases e a história da evolução do software avança junto. **Portais** mudam de fase/era. As 5 eras do edital continuam sendo a espinha dorsal, em ordem. Cada ação relevante do jogador será registrada como **interação** para Analytics.
+Conceito do jogo: plataforma e desafios em pixel art. O jogador atravessa as cinco eras do edital, no eixo Software, e cada ação relevante é registrada como interação para Analytics.
 
-O conceito anterior (aventura em telas, "Jornada do Código", só quiz) foi substituído e não deve ser implementado. O motor 2D e o encaixe do conteúdo educativo dentro das fases ainda não foram definidos.
+O jogo web está em funcionamento: login e personagem na API, cinco fases com conteúdo mundial e brasileiro, prova ao final de cada era, moedas, roleta, fontes em cada fase e tela final com o que foi aprendido. As interações (período, eixo, conteúdo aberto, resposta e fase concluída) são gravadas em `POST /api/sessoes/{codigo}/interacoes`.
 
 ---
 
@@ -133,9 +133,6 @@ domain não depende de React nem de services.
 
 ---
 
-## Próximos passos
+## Como executar
 
-1. Inicializar o projeto Spring Boot (Maven, Web, JPA, H2, Validation) dentro de `backend/`.
-2. Inicializar o projeto React + TypeScript (Vite) dentro de `web/`.
-3. Modelar as entidades e o modelo de dados de interação.
-4. Popular o conteúdo histórico a partir de `pesquisa-eixo-software.md`.
+Veja o `README.md` na raiz do projeto: API na porta 8080, front em `web/` na porta 5173, endpoints de sessão, aparência, interação e progresso.

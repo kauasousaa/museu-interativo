@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useVisita } from '../../features/visita/Visita'
+import { FONTES } from '../../features/jogo/fase/fontes'
 import { MolduraFase } from './MolduraFase'
 import './TelaExpansao.css'
 
@@ -114,6 +116,14 @@ export function TelaExpansao({ onVoltar, onConcluir }: Propriedades) {
   const concluida = passo >= RODADAS.length
   const certo = concluida ? null : discoPorId(RODADAS[passo])
   const opcoes = certo ? [certo, ...MESA[certo.id].map(discoPorId)] : []
+  const { verConteudo, registrar } = useVisita()
+
+  useEffect(() => {
+    if (!aberto?.texto) {
+      return
+    }
+    verConteudo('EXPANSAO', `${aberto.ano} ${aberto.nome}`)
+  }, [aberto, verConteudo])
 
   useEffect(() => {
     const aoPressionar = (evento: KeyboardEvent) => {
@@ -135,7 +145,16 @@ export function TelaExpansao({ onVoltar, onConcluir }: Propriedades) {
     if (concluida || aberto) {
       return
     }
-    if (disco.id !== RODADAS[passo]) {
+    const certoAgora = disco.id === RODADAS[passo]
+    registrar({
+      tipoEvento: 'DESAFIO_RESPONDIDO',
+      tela: 'EXPANSAO',
+      detalhe: `${disco.ano} ${disco.nome}`,
+      resposta: disco.nome,
+      acertou: certoAgora,
+      pontos: certoAgora ? 1 : 0,
+    })
+    if (!certoAgora) {
       setAviso(disco.fora ?? 'Esse disco é de outra época.')
       return
     }
@@ -158,6 +177,7 @@ export function TelaExpansao({ onVoltar, onConcluir }: Propriedades) {
       concluida={concluida}
       resumoTitulo="O software chegou às pessoas"
       resumoTexto="Do Patinho Feio ao PC, à planilha, ao software livre e à janela. O Brasil regula o programa e os bancos escrevem os seus. A rede vem a seguir."
+      fontes={FONTES.EXPANSAO}
       onVoltar={onVoltar}
       onConcluir={onConcluir}
     >
