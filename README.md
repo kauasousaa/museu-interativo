@@ -2,6 +2,8 @@
 
 Projeto Integrador 2026/2 — SENAI FATESG — Engenharia de Software, 6º período.
 
+Equipe: Kauã Sousa, Pedro Henrique Maximo, Luiza Mel e Julia Inacio.
+
 Abordagem: Museu Gamificado. Eixo: Software.
 
 O visitante cria uma sessão, monta o personagem e percorre cinco eras. Em cada era há um desafio e uma prova. Acertos, conteúdos abertos e o progresso ficam gravados na API para consulta posterior.
